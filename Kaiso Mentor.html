@@ -649,17 +649,13 @@
   /* ─── Funding readiness meter — lives in the top-right rail ───── */
   .readiness {
     display: flex; align-items: center; gap: 12px;
-    padding: 8px 16px 8px 8px;
-    background: rgba(8, 7, 12, 0.55);
-    border: 1px solid rgba(200, 168, 78, 0.24);
-    border-radius: 999px;
-    backdrop-filter: blur(8px);
-    opacity: 0; pointer-events: none;
-    transform: translateY(-10px);
-    transition: opacity 0.6s ease 0.35s, transform 0.6s ease 0.35s,
-                border-color 0.4s ease, box-shadow 0.4s ease;
+    padding: 0 18px; align-self: stretch;
+    border-left: 1px solid rgba(200, 168, 78, 0.14);
+    max-width: 360px; overflow: hidden; cursor: help;
+    transition: max-width 0.45s cubic-bezier(0.2,0.7,0.2,1),
+                padding 0.45s cubic-bezier(0.2,0.7,0.2,1),
+                opacity 0.3s ease, border-color 0.4s ease, background 0.4s ease;
   }
-  body.active .readiness { opacity: 1; pointer-events: auto; transform: none; cursor: help; }
   .rd-gauge {
     position: relative; width: 46px; height: 46px; flex: 0 0 46px;
     border-radius: 50%;
@@ -687,10 +683,8 @@
     transition: color 0.4s ease;
   }
   /* A+ — celebratory state */
-  .readiness.funded {
-    border-color: rgba(232, 200, 112, 0.6);
-    box-shadow: 0 0 24px rgba(232, 200, 112, 0.22);
-  }
+  .readiness.funded { background: rgba(232, 200, 112, 0.06); }
+  .readiness.funded .rd-grade,
   .readiness.funded .rd-verdict { color: var(--gold-bright); }
 
   .meta {
@@ -913,8 +907,12 @@
   body.chat-open .moon-orbit,
   body.chat-open .moon-aura-rot,
   body.chat-open .session-timer,
-  body.chat-open .readiness,
   body.chat-open #binaryClock { opacity: 0.0; pointer-events: none; transition: opacity 0.35s ease; }
+  /* Collapse the readiness segment out of the rail when the scribe opens. */
+  body.chat-open .readiness {
+    max-width: 0; padding-left: 0; padding-right: 0;
+    opacity: 0; pointer-events: none; border-left-color: transparent;
+  }
   /* Soften the stars too so the scribe surface reads cleanly. */
   body.chat-open .stars,
   body.chat-open .stars-2,
@@ -930,9 +928,8 @@
     .chat-window { height: 70vh; border-radius: 24px 24px 0 0; }
     body.chat-open .stage { transform: translateY(-30vh) scale(0.40); }
     .session-timer { bottom: 24px; right: 24px; line-height: 48px; }
-    .hud-top { gap: 9px; }
-    .token-meter { width: 210px; }
-    .readiness { padding: 6px 12px 6px 6px; gap: 9px; }
+    .token-meter { width: 200px; padding: 10px 16px; }
+    .readiness { padding: 0 14px; gap: 9px; }
     .readiness .rd-cap { display: none; }
     .rd-gauge { width: 40px; height: 40px; flex: 0 0 40px; }
     .scroll-toggle { bottom: 24px; left: 24px; width: 48px; height: 48px; }
@@ -1193,25 +1190,32 @@
     border-color: rgba(232, 168, 112, 0.35);
   }
 
-  /* ─── Session HUD: top-right rail ────────────────────────── */
+  /* ─── Session HUD: top-right rail — one unified glass surface ── */
   .hud-top {
     position: fixed; top: 14px; right: 24px; z-index: 36;
-    display: flex; align-items: center; gap: 12px;
-    pointer-events: none;
-  }
-
-  /* ─── Session HUD: token spend meter ─────────────────────── */
-  .token-meter {
-    width: 240px;
-    background: rgba(8, 7, 12, 0.6);
-    border: 1px solid rgba(200, 168, 78, 0.28);
-    border-radius: 14px; padding: 10px 15px 11px;
-    backdrop-filter: blur(8px);
+    display: flex; align-items: stretch;
+    background: linear-gradient(180deg, rgba(14, 12, 20, 0.66), rgba(8, 7, 12, 0.62));
+    border: 1px solid rgba(200, 168, 78, 0.22);
+    border-radius: 18px;
+    backdrop-filter: blur(14px);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 240, 200, 0.05);
+    overflow: hidden;
     opacity: 0; pointer-events: none;
-    transform: translateY(-14px);
-    transition: opacity 0.6s ease 0.3s, transform 0.6s ease 0.3s, border-color 0.3s ease;
+    transform: translateY(-12px);
+    transition: opacity 0.6s ease 0.25s, transform 0.6s ease 0.25s,
+                border-color 0.4s ease, box-shadow 0.4s ease;
   }
-  body.active .token-meter { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  body.active .hud-top { opacity: 1; pointer-events: auto; transform: none; }
+  /* Tint the whole rail amber when tokens run low. */
+  .hud-top:has(.token-meter.low) { border-color: rgba(232, 168, 112, 0.45); }
+
+  /* ─── Session HUD: token spend meter — first segment ───────── */
+  .token-meter {
+    width: 232px; flex: 0 0 auto;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 11px 18px;
+  }
   .token-meter .tm-top { display: flex; align-items: center; gap: 8px;
     font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; }
   .token-meter .tm-dot { width: 6px; height: 6px; border-radius: 50%;
@@ -1228,26 +1232,28 @@
     width: 80%; transition: width 0.5s ease, background 0.4s ease; }
   .token-meter .tm-rate { font-size: 8px; letter-spacing: 0.22em; text-transform: uppercase;
     color: rgba(234, 227, 200, 0.35); margin-top: 7px; text-align: right; }
-  .token-meter.low { border-color: rgba(232, 168, 112, 0.5); }
   .token-meter.low .tm-track > span { background: linear-gradient(90deg, #a85a2e, #e8a870); box-shadow: 0 0 8px rgba(232, 168, 112, 0.5); }
   .token-meter.low .tm-rate { color: rgba(232, 168, 112, 0.85); }
   .token-meter.plan .tm-track > span { background: linear-gradient(90deg, var(--gold-bright), #fff5d6); }
 
   /* ─── Account button + menu ──────────────────────────────── */
   .account-btn {
-    flex: 0 0 auto;
-    width: 44px; height: 44px; border-radius: 50%;
-    background: rgba(8, 7, 12, 0.6);
-    border: 1px solid rgba(200, 168, 78, 0.32);
-    color: rgba(232, 200, 112, 0.8);
+    position: relative; flex: 0 0 auto; align-self: stretch;
+    width: 60px; border: 0; border-radius: 0;
+    border-left: 1px solid rgba(200, 168, 78, 0.14);
+    background: transparent; color: rgba(232, 200, 112, 0.82);
     display: grid; place-items: center; cursor: pointer;
-    backdrop-filter: blur(8px);
-    opacity: 0; pointer-events: none;
-    transition: opacity 0.6s ease 0.2s, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    transition: background 0.2s ease, color 0.2s ease;
   }
-  body.active .account-btn { opacity: 1; pointer-events: auto; }
-  .account-btn:hover { border-color: var(--gold-bright); color: var(--gold-bright); transform: translateY(-1px); }
-  .account-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+  /* Circular ring keeps the avatar affordance while living in the rail. */
+  .account-btn::before {
+    content: ''; position: absolute; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(200, 168, 78, 0.3);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .account-btn:hover { background: rgba(200, 168, 78, 0.07); color: var(--gold-bright); }
+  .account-btn:hover::before { border-color: var(--gold-bright); background: rgba(200, 168, 78, 0.06); }
+  .account-btn svg { position: relative; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 
   .account-menu {
     position: fixed; top: 70px; right: 24px; z-index: 37; width: 214px;
@@ -1440,18 +1446,16 @@
   .ktoast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   @media (max-width: 480px) {
-    .hud-top { top: 12px; right: 14px; left: 14px; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-    .token-meter { width: 180px; }
-    .readiness { padding: 6px 12px 6px 6px; gap: 9px; }
-    .rd-gauge { width: 38px; height: 38px; flex: 0 0 38px; }
-    .account-menu { top: 64px; right: 14px; }
+    .hud-top { top: 12px; right: 12px; border-radius: 16px; }
+    .token-meter { width: 168px; padding: 9px 14px; }
+    .readiness { display: none; }   /* keep the rail compact: tokens + avatar */
+    .account-btn { width: 52px; }
+    .account-menu { top: 62px; right: 12px; }
   }
 
   /* ─── Onboarding tour ────────────────────────────────────── */
   /* While the tour runs, reveal the HUD pieces so they can be pointed to. */
-  body.tour .token-meter { opacity: 1; transform: translateY(0); }
-  body.tour .readiness { opacity: 1; transform: none; }
-  body.tour .account-btn { opacity: 1; }
+  body.tour .hud-top { opacity: 1; transform: none; pointer-events: auto; }
   body.tour .scroll-toggle { opacity: 0.95; }
 
   .tour-block { position: fixed; inset: 0; z-index: 88; display: none; }
