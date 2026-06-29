@@ -628,22 +628,15 @@
   /* ─── Top corner brand ─────────────────────────────────── */
   .brand {
     position: fixed;
-    top: 28px; left: 32px;
+    top: 26px; left: 32px;
     z-index: 40;
-    font-size: 10px;
-    letter-spacing: 0.6em;
-    color: rgba(200, 168, 78, 0.55);
-    text-transform: uppercase;
     pointer-events: none;
   }
-  .brand .dot {
-    display: inline-block;
-    width: 6px; height: 6px;
-    background: var(--gold);
-    border-radius: 50%;
-    margin-right: 12px;
-    vertical-align: middle;
-    box-shadow: 0 0 8px var(--gold);
+  .brand img {
+    display: block;
+    height: 24px; width: auto;
+    opacity: 0.92;
+    filter: drop-shadow(0 0 10px rgba(200, 168, 78, 0.18));
   }
 
   /* ─── Funding readiness meter — lives in the top-right rail ───── */
@@ -683,9 +676,23 @@
     transition: color 0.4s ease;
   }
   /* A+ — celebratory state */
-  .readiness.funded { background: rgba(232, 200, 112, 0.06); }
+  .readiness.funded { background: rgba(232, 200, 112, 0.06); max-width: 480px; cursor: default; }
   .readiness.funded .rd-grade,
   .readiness.funded .rd-verdict { color: var(--gold-bright); }
+  .rd-yc-btn {
+    flex: 0 0 auto; border-radius: 999px; padding: 7px 12px; margin-left: 2px;
+    font: inherit; font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase;
+    border: 1px solid rgba(232, 200, 112, 0.55);
+    background: linear-gradient(135deg, rgba(232, 200, 112, 0.18), rgba(200, 168, 78, 0.08));
+    color: var(--gold-bright); cursor: pointer; white-space: nowrap;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+  }
+  .rd-yc-btn[hidden] { display: none; }
+  .rd-yc-btn:hover {
+    border-color: var(--gold-bright);
+    background: linear-gradient(135deg, rgba(232, 200, 112, 0.28), rgba(200, 168, 78, 0.12));
+    transform: translateY(-1px);
+  }
 
   .meta {
     position: fixed;
@@ -1410,6 +1417,44 @@
     .exec-co { font-size: 27px; }
   }
 
+  /* ─── YC Application Pack ─────────────────────────────────── */
+  .yc-actions {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end;
+    margin: -4px 0 16px;
+  }
+  .yc-actions .kbtn { font-size: 10px; padding: 10px 14px; }
+  .yc-fields { display: flex; flex-direction: column; gap: 12px; }
+  .yc-section { margin-bottom: 4px; }
+  .yc-sec-name {
+    font-size: 9px; letter-spacing: 0.32em; text-transform: uppercase;
+    color: rgba(232, 200, 112, 0.65); margin: 0 0 10px;
+  }
+  .yc-field {
+    border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 14px; padding: 12px 14px;
+    background: rgba(200, 168, 78, 0.03);
+  }
+  .yc-field-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .yc-field-label {
+    flex: 1; font-size: 11px; font-weight: 600; line-height: 1.45; color: #f1e9cf;
+  }
+  .yc-field-label small {
+    display: block; font-size: 9px; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: rgba(234, 227, 200, 0.42); margin-top: 3px;
+  }
+  .yc-field-copy {
+    flex: 0 0 auto; font-size: 8px; padding: 6px 10px; letter-spacing: 0.12em;
+  }
+  .yc-field-value {
+    font-size: 12px; line-height: 1.58; color: rgba(234, 227, 200, 0.78);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .yc-field-value.empty { color: rgba(234, 227, 200, 0.45); font-style: italic; }
+  .yc-char-count {
+    margin-top: 6px; font-size: 9px; letter-spacing: 0.08em;
+    color: rgba(232, 200, 112, 0.55); text-align: right;
+  }
+  .yc-char-count.over { color: #e8a870; }
+
   /* plan cards */
   .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 16px; }
   .plan-card { border: 1px solid rgba(200, 168, 78, 0.16); border-radius: 14px; padding: 13px;
@@ -1506,8 +1551,8 @@
 <div class="stars-extra"></div>
 <div class="nebula"></div>
 
-<!-- Kaiso wordmark -->
-<div class="brand"><span class="dot"></span>KAISO</div>
+<!-- KaizenOS wordmark -->
+<div class="brand"><img src="kaizenOS.png" alt="KaizenOS" /></div>
 
 <!-- Scroll icon — opens chat. Visible only after Kaiso is activated. -->
 <button class="scroll-toggle" id="scrollToggle" aria-label="Open the scribe" title="Open the scribe">
@@ -1809,6 +1854,7 @@
       <span class="rd-cap">Funding Readiness</span>
       <span class="rd-verdict" id="rdVerdict">Talk with Kaiso to begin</span>
     </div>
+    <button class="rd-yc-btn" id="applyYcBtn" type="button" hidden>Apply to YC</button>
   </div>
 
   <!-- Account button (dropdown lives below, anchored to viewport) -->
@@ -1997,6 +2043,25 @@
     </article>
 
     <p class="kp-note">This one-pager is drafted from your session with Kaiso. Keep talking to refine it — every detail sharpens the story.</p>
+  </section>
+
+  <!-- YC Application Pack panel -->
+  <section class="kpanel kpanel-wide" id="panelYcApply" aria-label="YC Application Pack">
+    <div class="kp-head">
+      <span class="tm-dot"></span>
+      <span class="kp-title">Kaiso · YC Application Pack</span>
+      <button class="kp-close" data-close aria-label="Close">✕</button>
+    </div>
+    <p class="kp-sub">Review and copy each answer into the matching field at ycombinator.com/apply. You'll need to log in to YC first.</p>
+
+    <div class="yc-actions">
+      <button class="kbtn" id="ycDownloadMdBtn" type="button">Download Markdown</button>
+      <button class="kbtn primary" id="ycOpenApplyBtn" type="button">Open YC Application</button>
+    </div>
+
+    <div class="yc-fields" id="ycFields"></div>
+
+    <p class="kp-note">Forged from your session and Executive Summary. Keep talking with Kaiso to sharpen answers before you submit.</p>
   </section>
 </div>
 
@@ -3292,6 +3357,7 @@
       session: () => sessionId,
       end: endSession,
       send: sendTurn,
+      history: () => chatHistory.slice(),
       voices: () => (window.speechSynthesis ? window.speechSynthesis.getVoices() : []),
       pickedVoice: () => pickedVoice,
       grok: grokRealtime,
@@ -3384,6 +3450,7 @@
     const gauge = document.getElementById('rdGauge');
     const gradeEl = document.getElementById('rdGrade');
     const verdictEl = document.getElementById('rdVerdict');
+    const applyYcBtn = document.getElementById('applyYcBtn');
     if (!root || !gauge) return;
     const toast = document.getElementById('ktoast');
     let toastT;
@@ -3423,6 +3490,7 @@
       verdictEl.textContent = tier.verdict;
       const funded = tier.grade === 'A+';
       root.classList.toggle('funded', funded);
+      if (applyYcBtn) applyYcBtn.hidden = !funded;
       if (funded && !celebrated) {
         celebrated = true;
         showToast('A+ — your venture is likely to get funded');
@@ -3487,6 +3555,295 @@
     setInterval(tick, 1000);
   })();
 
+  // ─── YC Application Pack ─────────────────────────────────────
+  (function ycApplicationPack() {
+    const YC_APPLY_URL = 'https://www.ycombinator.com/apply';
+    const STORAGE_KEY = 'kaiso_yc_pack';
+
+    const fieldsEl = document.getElementById('ycFields');
+    if (!fieldsEl) return;
+
+    const toast = document.getElementById('ktoast');
+    let toastT;
+    function showToast(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function execSec(title) {
+      const doc = document.getElementById('execPrintable');
+      if (!doc) return '';
+      for (const s of doc.querySelectorAll('.exec-sec')) {
+        if (s.querySelector('.exec-sec-title')?.textContent.trim() === title)
+          return s.querySelector('.exec-sec-body')?.textContent.trim() || '';
+      }
+      return '';
+    }
+
+    function execBandStats(bandTitle) {
+      const doc = document.getElementById('execPrintable');
+      if (!doc) return [];
+      const lines = [];
+      doc.querySelectorAll('.exec-band').forEach((band) => {
+        if (band.querySelector('.exec-sec-title')?.textContent.trim() !== bandTitle) return;
+        band.querySelectorAll('.exec-stat').forEach((st) => {
+          const v = st.querySelector('.es-val')?.textContent.trim() || '';
+          const l = st.querySelector('.es-lbl')?.textContent.trim() || '';
+          if (v || l) lines.push(v + (l ? ' · ' + l : ''));
+        });
+      });
+      return lines;
+    }
+
+    function getUserMessages() {
+      const hist = window.kaiso?.history?.();
+      if (hist && hist.length) {
+        return hist.filter((m) => m.role === 'user').map((m) => m.content.trim()).filter(Boolean);
+      }
+      const log = document.getElementById('chatLog');
+      if (!log) return [];
+      return Array.from(log.querySelectorAll('.msg.user .body'))
+        .map((el) => el.textContent.trim()).filter(Boolean);
+    }
+
+    function scrapeExec() {
+      const doc = document.getElementById('execPrintable');
+      if (!doc) return {};
+      const contact = doc.querySelector('.exec-foot-contact')?.textContent.trim() || '';
+      const parts = contact.split('·').map((s) => s.trim());
+      const urlPart = parts.find((s) => !s.includes('@') && /\.\w{2,}/.test(s))
+        || (parts.find((s) => s.includes('@'))?.split('@')[1] || '');
+      return {
+        company: doc.querySelector('.exec-co')?.textContent.trim() || '',
+        tagline: doc.querySelector('.exec-tag')?.textContent.trim() || '',
+        problem: execSec('The Problem'),
+        solution: execSec('The Solution'),
+        businessModel: execSec('Business Model'),
+        whyNow: execSec('Why Now'),
+        team: execSec('Team'),
+        ask: execSec('The Ask'),
+        contact,
+        companyUrl: urlPart && !urlPart.startsWith('http') ? 'https://' + urlPart : urlPart,
+        traction: execBandStats('Traction'),
+        market: execBandStats('Market Opportunity'),
+      };
+    }
+
+    function truncate50(s) {
+      if (!s) return '';
+      if (s.length <= 50) return s;
+      return s.slice(0, 47) + '...';
+    }
+
+    function buildYcPackTierA() {
+      const e = scrapeExec();
+      const userMsgs = getUserMessages();
+      const chatStory = userMsgs.join('\n\n');
+      const tractionText = e.traction.length
+        ? e.traction.join('; ')
+        : '(Add traction numbers on YC or keep talking with Kaiso)';
+      const revenueNote = e.traction.find((t) => /mrr|revenue|\$/i.test(t)) || '';
+      const progressNarrative = [
+        e.whyNow,
+        e.traction.length ? 'Traction: ' + e.traction.join('; ') : '',
+      ].filter(Boolean).join('\n\n');
+
+      const productDesc = [e.problem, e.solution].filter(Boolean).join('\n\n');
+      const whyYou = chatStory
+        || '(Kaiso needs more from your session — keep talking about why you\'re building this)';
+
+      return {
+        generatedAt: new Date().toISOString(),
+        source: 'tier-a',
+        sections: [
+          {
+            name: 'Company',
+            fields: [
+              { ycLabel: 'Company name', ycHint: 'Company section', value: e.company || '(Your company name)', source: e.company ? 'session' : 'empty' },
+              { ycLabel: 'Company URL', ycHint: 'Company section', value: e.companyUrl || '(Leave blank if none — better than a placeholder)', source: e.companyUrl ? 'session' : 'empty' },
+              { ycLabel: '50-character pitch', ycHint: 'Company section', value: truncate50(e.tagline), maxLen: 50, source: e.tagline ? 'session' : 'empty' },
+              { ycLabel: 'What is your company going to make?', ycHint: 'Company section', value: productDesc || '(Describe your product on YC)', source: productDesc ? 'session' : 'empty' },
+              { ycLabel: 'Location', ycHint: 'Company section', value: '(Fill on YC — city where founders will be during the batch)', source: 'empty' },
+            ],
+          },
+          {
+            name: 'Progress',
+            fields: [
+              { ycLabel: 'How many active users or customers? Who is paying you the most?', ycHint: 'Progress · if "Are people using your product?" = Yes', value: tractionText, source: e.traction.length ? 'session' : 'empty' },
+              { ycLabel: 'Revenue (6-month table)', ycHint: 'Progress · if "Do you have revenue?" = Yes', value: revenueNote ? revenueNote + '\n\n(Enter monthly USD on YC — oldest month first, not cumulative)' : '(Enter monthly revenue on YC if applicable)', source: revenueNote ? 'session' : 'empty' },
+              { ycLabel: 'Growth narrative', ycHint: 'Progress · "Anything else regarding revenue or growth?"', value: progressNarrative || '(Share growth context on YC)', source: progressNarrative ? 'session' : 'empty' },
+            ],
+          },
+          {
+            name: 'Idea',
+            fields: [
+              { ycLabel: 'Why did you pick this idea?', ycHint: 'Idea section', value: whyYou, source: chatStory ? 'session' : 'empty' },
+              { ycLabel: 'Why now?', ycHint: 'Idea section', value: e.whyNow || '(Explain timing on YC)', source: e.whyNow ? 'session' : 'empty' },
+              { ycLabel: 'Competitors / alternatives', ycHint: 'Idea section', value: e.solution ? 'Incumbent workflow tools and manual ops teams. Our edge: ' + truncate50(e.tagline) : '(Describe alternatives on YC)', source: e.solution ? 'session' : 'empty' },
+            ],
+          },
+          {
+            name: 'Founder profile',
+            fields: [
+              { ycLabel: 'Most impressive thing', ycHint: 'Founder bio · Accomplishments', value: e.team || '(Your strongest credential)', source: e.team ? 'session' : 'empty' },
+              { ycLabel: 'Background & role', ycHint: 'Founder bio · Background', value: e.team || '(Your background on YC bio page)', source: e.team ? 'session' : 'empty' },
+            ],
+          },
+          {
+            name: 'Other',
+            fields: [
+              { ycLabel: 'Business model', ycHint: 'Context for YC reviewers', value: e.businessModel || '(Describe pricing on YC if asked)', source: e.businessModel ? 'session' : 'empty' },
+              { ycLabel: 'Fundraising / the ask', ycHint: 'Equity section context', value: e.ask || '(Fill equity and prior funding on YC)', source: e.ask ? 'session' : 'empty' },
+              { ycLabel: 'Batch preference', ycHint: 'Batch Preference section', value: 'Apply at ycombinator.com/apply for the current open batch.', source: 'session' },
+            ],
+          },
+        ],
+      };
+    }
+
+    /*
+     * Tier B — backend LLM extraction (when harness API is available):
+     *   POST {cfg.apiUrl}/api/yc-pack
+     *   Body: { history: chatHistory[], exec: scrapeExec() }
+     *   Response: { sections: [{ name, fields: [{ ycLabel, ycHint, value, maxLen?, source }] }] }
+     * Cached in localStorage (kaiso_yc_pack) when successful.
+     */
+    async function fetchYcPackFromApi() {
+      const cfg = window.kaiso?.cfg;
+      if (!cfg?.apiUrl) return null;
+      try {
+        const r = await fetch(cfg.apiUrl + '/api/yc-pack', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Dev-Principal': cfg.principal || '',
+          },
+          body: JSON.stringify({
+            history: window.kaiso.history?.() || [],
+            exec: scrapeExec(),
+          }),
+        });
+        if (!r.ok) return null;
+        const data = await r.json();
+        if (!data || !Array.isArray(data.sections)) return null;
+        data.source = 'tier-b';
+        data.generatedAt = data.generatedAt || new Date().toISOString();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (err) {}
+        return data;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    let currentPack = null;
+
+    async function buildYcPack() {
+      const apiPack = await fetchYcPackFromApi();
+      if (apiPack) return apiPack;
+      try {
+        const cached = localStorage.getItem(STORAGE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed?.source === 'tier-b' && Array.isArray(parsed.sections)) return parsed;
+        }
+      } catch (err) {}
+      return buildYcPackTierA();
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderYcPanel(pack) {
+      currentPack = pack;
+      if (!pack || !Array.isArray(pack.sections)) {
+        fieldsEl.innerHTML = '<p class="kp-sub">Unable to build application pack.</p>';
+        return;
+      }
+      fieldsEl.innerHTML = pack.sections.map((sec) => {
+        const fields = (sec.fields || []).map((f) => {
+          const empty = f.source === 'empty' || !f.value || String(f.value).startsWith('(');
+          const lenHtml = f.maxLen
+            ? '<div class="yc-char-count' + (f.value.length > f.maxLen ? ' over' : '') + '">'
+              + f.value.length + ' / ' + f.maxLen + ' chars</div>'
+            : '';
+          return '<div class="yc-field" data-yc-label="' + esc(f.ycLabel) + '">'
+            + '<div class="yc-field-head">'
+            + '<div class="yc-field-label">' + esc(f.ycLabel)
+            + (f.ycHint ? '<small>' + esc(f.ycHint) + '</small>' : '')
+            + '</div>'
+            + '<button class="kbtn yc-field-copy" type="button">Copy</button>'
+            + '</div>'
+            + '<div class="yc-field-value' + (empty ? ' empty' : '') + '">' + esc(f.value) + '</div>'
+            + lenHtml
+            + '</div>';
+        }).join('');
+        return '<div class="yc-section"><div class="yc-sec-name">' + esc(sec.name) + '</div>' + fields + '</div>';
+      }).join('');
+
+      fieldsEl.querySelectorAll('.yc-field-copy').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const field = btn.closest('.yc-field');
+          const val = field?.querySelector('.yc-field-value')?.textContent || '';
+          const label = field?.dataset.ycLabel || 'field';
+          navigator.clipboard.writeText(val).then(() => {
+            showToast('Copied — paste into YC\'s ' + label);
+          }).catch(() => showToast('Copy failed — select text manually'));
+        });
+      });
+    }
+
+    function packToMarkdown(pack) {
+      if (!pack) return '';
+      let md = '# YC Application Pack\n\nGenerated by Kaiso · ' + (pack.generatedAt || new Date().toISOString()) + '\n\n';
+      (pack.sections || []).forEach((sec) => {
+        md += '## ' + sec.name + '\n\n';
+        (sec.fields || []).forEach((f) => {
+          md += '### ' + f.ycLabel + '\n';
+          if (f.ycHint) md += '_' + f.ycHint + '_\n\n';
+          md += (f.value || '') + '\n\n';
+        });
+      });
+      md += '---\nApply at https://www.ycombinator.com/apply\n';
+      return md;
+    }
+
+    function downloadMarkdown() {
+      if (!currentPack) return;
+      const co = scrapeExec().company || 'venture';
+      const safe = co.replace(/[^a-zA-Z0-9가-힣一-龯_-]/g, '_').slice(0, 30);
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([packToMarkdown(currentPack)], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kaiso_yc_pack_' + safe + '_' + dateStr + '.md';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Application pack downloaded');
+    }
+
+    async function render() {
+      fieldsEl.innerHTML = '<p class="kp-sub">Building your application pack…</p>';
+      const pack = await buildYcPack();
+      renderYcPanel(pack);
+    }
+
+    document.getElementById('ycOpenApplyBtn')?.addEventListener('click', () => {
+      window.open(YC_APPLY_URL, '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('ycDownloadMdBtn')?.addEventListener('click', downloadMarkdown);
+
+    window.kaisoYc = { render, buildYcPack, packToMarkdown };
+  })();
+
   // ─── Session HUD: token spend, library, plan & sign out ─────
   (function sessionHud() {
     const meter   = document.getElementById('tokenMeter');
@@ -3500,6 +3857,7 @@
     const panelLibrary = document.getElementById('panelLibrary');
     const panelPlan    = document.getElementById('panelPlan');
     const panelExec    = document.getElementById('panelExec');
+    const panelYcApply = document.getElementById('panelYcApply');
     const planDetail   = document.getElementById('planDetail');
     const toast        = document.getElementById('ktoast');
     if (!meter || !accountBtn) return;
@@ -3557,11 +3915,22 @@
       panelLibrary.classList.toggle('show', which === 'library');
       panelPlan.classList.toggle('show', which === 'plan');
       if (panelExec) panelExec.classList.toggle('show', which === 'exec');
+      if (panelYcApply) panelYcApply.classList.toggle('show', which === 'yc');
       if (which === 'plan') renderPlanDetail();
+      if (which === 'yc' && window.kaisoYc) window.kaisoYc.render();
       modal.classList.add('open');
     }
     function closeModal() { modal.classList.remove('open'); }
     modal.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeModal));
+
+    const applyYcBtnHud = document.getElementById('applyYcBtn');
+    if (applyYcBtnHud) {
+      applyYcBtnHud.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPanel('yc');
+      });
+    }
+
     // Capture Escape before the stage-dismiss handler when the modal is open.
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && modal.classList.contains('open')) { e.stopPropagation(); closeModal(); }
